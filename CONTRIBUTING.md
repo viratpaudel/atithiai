@@ -1,6 +1,6 @@
 # Contributing to Atithi AI
 
-Thanks for helping improve Atithi AI! This guide covers the local development workflow.
+Thanks for helping improve Atithi AI! This guide covers  local development workflow.
 
 ## Set up the project
 
