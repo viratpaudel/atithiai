@@ -1,134 +1,191 @@
-# Atithi AI (अतिथि AI) 🏨✨
+# Atithi AI (अतिथि AI)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![React](https://img.shields.io/badge/React-18-blue.svg)](https://react.dev/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![React](https://img.shields.io/badge/React-18-61DAFB.svg)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-5-646CFF.svg)](https://vitejs.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC.svg)](https://tailwindcss.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38B2AC.svg)](https://tailwindcss.com/)
 [![CI](https://github.com/viratpaudel/atithiai/actions/workflows/ci.yml/badge.svg)](https://github.com/viratpaudel/atithiai/actions/workflows/ci.yml)
 
-> Autonomous AI staff, intelligent concierge, and real-time hyper-personalization for modern luxury hospitality
+**An intelligent hospitality companion that adapts guest experiences to preferences, weather, dietary needs, and hotel operations.**
 
-Atithi AI is an all-in-one hospitality management and autonomous guest companion platform. Designed for boutique properties and luxury hotels (such as *The Aranya House*), Atithi AI bridges the gap between seamless guest experience and intelligent hotel operations.
+Atithi AI is a React-based hospitality platform for boutique hotels and luxury properties. It combines a guest-facing concierge experience with a hotel operations dashboard, intelligent itinerary planning, pricing, dietary safety checks, feedback analysis, and staff intervention workflows.
 
-It helps hotels deliver hyper-personalized stays using generative AI to craft dynamic itineraries, culinary menus, and activity suggestions that adapt in real time to weather, guest preferences, and property conditionsboosting guest satisfaction and operational efficiency.
+**Live demo:** [atithiai-jet.vercel.app](https://atithiai-jet.vercel.app)
 
----
+## Highlights
 
-## 🏛️ System Architecture
+- Personalized guest concierge with a chat interface
+- Weather-aware itinerary and activity recommendations
+- Schedule validation with overlap detection
+- Dietary and allergen safety guidance for vegetarian, vegan, and Jain guests
+- Multi-currency pricing with hospitality GST and service fee calculations
+- Guest feedback sentiment and hospitality service tag analysis
+- Live hotel operations dashboard with task and intervention metrics
+- Service reservation and housekeeping dispatch workflows
+
+## Application Views
+
+| View | Purpose |
+|:---|:---|
+| Guest Companion | Browse personalized experiences and interact with the concierge |
+| My Itinerary | Review upcoming activities and manage the guest schedule |
+| Hotel Dashboard | Monitor guest feedback, occupancy, operations, and interventions |
+| Room Services | Discover and request hotel services |
+
+## Architecture
 
 ```mermaid
-flowchart TD
-    subgraph GuestLayer["Guest Mobile & Companion Layer"]
-        GC[Guest Companion Web App]
-        Chat[24/7 AI Concierge Chat]
-        Services[One-Tap Room & Hotel Services]
-    end
+flowchart LR
+    Guest[Guest Companion] --> Profile[Context & Preferences]
+    Chat[Concierge Chat] --> Profile
 
-    subgraph IntelligenceLayer["Atithi AI Adaptation Engine"]
-        Context[Context & Preferences Matcher]
-        WeatherSync[Weather & Event Monitor]
-        DynamicItinerary[Proactive Rescheduling Engine]
-        DietaryEngine[Dietary & Allergen Guard]
-        PricingEngine[Multi-Currency & Tax Engine]
-        FeedbackEngine[Feedback & Sentiment Analyzer]
-    end
+    Profile --> Itinerary[Weather-Aware Itinerary]
+    Profile --> Diet[Dietary Safety]
+    Profile --> Feedback[Feedback Analysis]
 
-    subgraph OperationsLayer["Hotel Command Center"]
-        Dashboard[Live Operations Dashboard]
-        Intervention[Automated & Staff Interventions]
-        StaffDispatch[Task & Housekeeping Dispatch]
-    end
+    Itinerary --> Hotel[Operations Dashboard]
+    Diet --> Services[Hotel Services]
+    Pricing[Pricing Engine] --> Services
 
-    GC --> Context
-    Chat --> Context
-    WeatherSync --> DynamicItinerary
-    Context --> DynamicItinerary
-    Context --> DietaryEngine
-    Services --> PricingEngine
-    DynamicItinerary --> Intervention
-    FeedbackEngine --> Dashboard
-    Intervention --> Dashboard
-    Services --> StaffDispatch
-    StaffDispatch --> Dashboard
+    Services --> Dispatch[Task & Staff Dispatch]
+    Feedback --> Hotel
+    Dispatch --> Hotel
 ```
 
----
+## Core Modules
 
-## 🧠 Intelligence Utilities & Engines
-
-| Utility | Description | File Path |
+| Module | Responsibility | Source |
 |:---|:---|:---|
-| **Concierge Engine** | Dynamic weather adaptation & personalized activity recommendation | `src/utils/conciergeEngine.js` |
-| **Feedback Analyzer** | Guest review sentiment index & hospitality keyword categorization | `src/utils/feedbackAnalyzer.js` |
-| **Schedule Validator** | Itinerary duration parser and automated overlap conflict detector | `src/utils/scheduleValidator.js` |
-| **Pricing Engine** | Luxury GST tax calculation, service fees, and multi-currency exchange | `src/utils/pricingEngine.js` |
-| **Dietary Guard** | Allergen cross-checking and vegetarian/vegan/Jain dietary compliance | `src/utils/dietarySafety.js` |
+| Concierge Engine | Weather-aware, preference-based recommendations | [`src/utils/conciergeEngine.js`](src/utils/conciergeEngine.js) |
+| Schedule Validator | Duration parsing and itinerary conflict detection | [`src/utils/scheduleValidator.js`](src/utils/scheduleValidator.js) |
+| Dietary Safety | Allergen and dietary compatibility checks | [`src/utils/dietarySafety.js`](src/utils/dietarySafety.js) |
+| Pricing Engine | Currency conversion, GST, and service fees | [`src/utils/pricingEngine.js`](src/utils/pricingEngine.js) |
+| Feedback Analyzer | Sentiment scoring and hospitality tag categorization | [`src/utils/feedbackAnalyzer.js`](src/utils/feedbackAnalyzer.js) |
+| Hospitality Data | Experiences, guest preferences, and operational data | [`src/data/hospitalityData.js`](src/data/hospitalityData.js) |
 
----
+## Tech Stack
 
-## 🚀 Getting Started
+- **Frontend:** React 18
+- **Build tool:** Vite 5
+- **Styling:** Tailwind CSS 3
+- **Animation:** Framer Motion
+- **Icons:** Lucide React
+- **Testing:** Node.js native test runner
+- **CI:** GitHub Actions
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/viratpaudel/atithiai.git
-   cd atithiai
-   ```
+## Getting Started
 
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+### Prerequisites
 
-3. **Configure environment variables:**
-   ```bash
-   cp .env.example .env
-   ```
+- Node.js 18 or later
+- npm
 
-4. **Start local development server:**
-   ```bash
-   npm run dev
-   ```
+### Installation
 
-5. **Run test suites:**
-   ```bash
-   npm test
-   # or natively with Node.js
-   node --test tests/*.test.js
-   ```
+```bash
+git clone https://github.com/viratpaudel/atithiai.git
+cd atithiai
+npm install
+```
 
-6. **Build for production:**
-   ```bash
-   npm run build
-   ```
+### Configure the environment
 
----
+```bash
+cp .env.example .env
+```
 
-## 🗺️ Roadmap
+Update `.env` with provider and service credentials as needed:
 
-- [x] Guest mobile web-app UI & concierge chat interface
-- [x] Localized experience discovery and reservation flow (Dehradun pilot)
-- [x] Hotel Operations & Command Dashboard with live intervention metrics
-- [x] Modular data layer & contextual weather adaptation engine
-- [x] Multi-currency conversion & hospitality GST pricing calculator
-- [x] Dietary preference and allergen verification engine
-- [x] Guest feedback sentiment scoring and service tag categorization
-- [x] Comprehensive test suite with native Node.js test runner
-- [x] Automated CI verification pipeline
+```dotenv
+VITE_APP_NAME="Atithi AI"
+VITE_HOTEL_NAME="The Aranya House"
+OPENAI_API_KEY=your_openai_api_key_here
+GEMINI_API_KEY=your_gemini_api_key_here
+DATABASE_URL=postgresql://user:password@localhost:5432/atithiai_db
+OPENWEATHER_API_KEY=your_openweather_api_key_here
+```
+
+> Never commit API keys or database credentials. Keep local secrets in `.env`, which is excluded by `.gitignore`.
+
+### Run locally
+
+```bash
+npm run dev
+```
+
+Open the URL shown by Vite, typically `http://localhost:5173`.
+
+## Available Commands
+
+| Command | Description |
+|:---|:---|
+| `npm run dev` | Start the local Vite development server |
+| `npm run build` | Create a production build in `dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint checks |
+| `npm test` | Run the Node.js test suite |
+
+## Testing
+
+The test suite covers concierge recommendations, pricing and tax calculations, dietary safety, feedback analysis, and itinerary scheduling:
+
+```bash
+npm test
+npm run lint
+npm run build
+```
+
+## Project Structure
+
+```text
+atithiai/
+├── src/
+│   ├── App.jsx              # Main application and hotel views
+│   ├── main.jsx             # React entry point
+│   ├── index.css            # Global styles
+│   ├── data/
+│   │   └── hospitalityData.js
+│   └── utils/
+│       ├── conciergeEngine.js
+│       ├── dietarySafety.js
+│       ├── feedbackAnalyzer.js
+│       ├── pricingEngine.js
+│       └── scheduleValidator.js
+├── tests/
+├── .env.example
+├── package.json
+└── vite.config.js
+```
+
+## Deployment
+
+Atithi AI is suitable for static hosting through platforms such as Vercel or Netlify. Build the project with:
+
+```bash
+npm run build
+```
+
+Deploy the generated `dist/` directory and configure any required environment variables in the hosting platform.
+
+## Roadmap
+
+- [x] Guest companion web experience and concierge chat
+- [x] Weather-aware experience and itinerary adaptation
+- [x] Hotel operations dashboard
+- [x] Pricing, GST, and multi-currency utilities
+- [x] Dietary and allergen verification
+- [x] Feedback sentiment analysis
+- [x] Automated testing and CI
 - [ ] Deep Property Management System (PMS) integrations
-- [ ] Multi-lingual voice interface support
+- [ ] Multilingual voice concierge
+- [ ] Live AI provider and weather integrations
 
----
+## Contributing
 
-## 🤝 Contributing
+Contributions are welcome. Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) before submitting a pull request, and report bugs or request features through the [issue tracker](https://github.com/viratpaudel/atithiai/issues).
 
-Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/viratpaudel/atithiai/issues).
+## License
 
----
+Distributed under the [MIT License](LICENSE).
 
-## 📄 License
-
-Distributed under the [MIT License](LICENSE). See `LICENSE` for more information.
-
----
-
-<p align="center">Built with ❤️ for the future of luxury hospitality.</p>
+<p align="center">Built with care for the future of luxury hospitality.</p>
