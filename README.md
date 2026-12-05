@@ -6,7 +6,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38B2AC.svg)](https://tailwindcss.com/)
 [![CI](https://github.com/viratpaudel/atithiai/actions/workflows/ci.yml/badge.svg)](https://github.com/viratpaudel/atithiai/actions/workflows/ci.yml)
 
-**An intelligent hospitality companion that adapts guest experiences to preferences, weather, dietary needs, and hotel operations.**
+**An intelligent hospitality companion that adapts guest experiences to preferences, weather, dietary needs, and hotel operation.**
 
 Atithi AI is a React-based hospitality platform for boutique hotels and luxury properties. It combines a guest-facing concierge experience with a hotel operations dashboard, intelligent itinerary planning, pricing, dietary safety checks, feedback analysis, and staff intervention workflows.
 
