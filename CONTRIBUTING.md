@@ -1,6 +1,6 @@
 # Contributing to Atithi AI
 
-Thanks for helping improve Atithi AI! This guide covers  local development workflow.
+Thanks for helping improve Atithi AI! This guide covers the local development workflow.
 
 ## Set up the project
 
@@ -31,7 +31,6 @@ Before submitting a change, run the checks relevant to your work:
 
 ```bash
 npm test
-npm run lint
 npm run build
 ```
 

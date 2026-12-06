@@ -9,7 +9,6 @@
 ## How to test
 
 - [ ] `npm test`
-- [ ] `npm run lint`
 - [ ] `npm run build`
 
 ## Checklist

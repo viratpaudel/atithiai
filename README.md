@@ -122,7 +122,6 @@ Open the URL shown by Vite, typically `http://localhost:5173`.
 | `npm run dev` | Start the local Vite development server |
 | `npm run build` | Create a production build in `dist/` |
 | `npm run preview` | Preview the production build locally |
-| `npm run lint` | Run ESLint checks |
 | `npm test` | Run the Node.js test suite |
 
 ## Testing
@@ -131,7 +130,6 @@ The test suite covers concierge recommendations, pricing and tax calculations, d
 
 ```bash
 npm test
-npm run lint
 npm run build
 ```
 
@@ -150,7 +148,8 @@ atithiai/
 │       ├── dietarySafety.js
 │       ├── feedbackAnalyzer.js
 │       ├── pricingEngine.js
-│       └── scheduleValidator.js
+│       ├── scheduleValidator.js
+│       └── textMatching.js
 ├── tests/
 ├── .env.example
 ├── package.json
