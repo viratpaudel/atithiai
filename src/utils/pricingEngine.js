@@ -11,6 +11,22 @@ export const DEFAULT_EXCHANGE_RATES = {
   AED: 0.044,
 };
 
+const CURRENCY_SYMBOLS = {
+  INR: "₹",
+  USD: "$",
+  EUR: "€",
+  GBP: "£",
+  AED: "AED ",
+};
+
+function resolveRate(value, fallback) {
+  if (value === undefined || value === null || value === "" || typeof value === "boolean") {
+    return fallback;
+  }
+  const numeric = Number(value);
+  return Number.isFinite(numeric) && numeric >= 0 ? numeric : fallback;
+}
+
 /**
  * Calculates itemized luxury hospitality invoice breakdown.
  * @param {number} baseAmount - Base price in INR
@@ -20,9 +36,11 @@ export const DEFAULT_EXCHANGE_RATES = {
  * @returns {Object} Invoice summary
  */
 export function calculateHospitalityInvoice(baseAmount, options = {}) {
-  const base = Math.max(0, Number(baseAmount) || 0);
-  const gstRate = options.gstRate ?? 0.18;
-  const serviceRate = options.serviceChargeRate ?? 0.05;
+  const safeOptions = options && typeof options === "object" ? options : {};
+  const numericBase = Number(baseAmount);
+  const base = Number.isFinite(numericBase) ? Math.max(0, numericBase) : 0;
+  const gstRate = resolveRate(safeOptions.gstRate, 0.18);
+  const serviceRate = resolveRate(safeOptions.serviceChargeRate, 0.05);
 
   const gstAmount = Math.round(base * gstRate);
   const serviceCharge = Math.round(base * serviceRate);
@@ -41,26 +59,28 @@ export function calculateHospitalityInvoice(baseAmount, options = {}) {
 /**
  * Converts an INR amount to a target currency.
  * @param {number} inrAmount
- * @param {string} targetCurrency - 'USD' | 'EUR' | 'GBP' | 'AED'
- * @param {Object} [customRates]
+ * @param {string} [targetCurrency='USD'] - 'INR' | 'USD' | 'EUR' | 'GBP' | 'AED' (or key in customRates)
+ * @param {Object|null} [customRates=null]
  * @returns {Object} { currency, amount, formatted }
  */
 export function convertCurrency(inrAmount, targetCurrency = "USD", customRates = null) {
-  const rates = customRates || DEFAULT_EXCHANGE_RATES;
-  const rate = rates[targetCurrency.toUpperCase()] || 1.0;
-  const converted = Math.round((Number(inrAmount) || 0) * rate * 100) / 100;
+  const code = typeof targetCurrency === "string" && targetCurrency.trim()
+    ? targetCurrency.trim().toUpperCase()
+    : "USD";
+  const rates = customRates && typeof customRates === "object" ? customRates : DEFAULT_EXCHANGE_RATES;
+  const rate = rates[code];
 
-  const symbols = {
-    INR: "₹",
-    USD: "$",
-    EUR: "€",
-    GBP: "£",
-    AED: "AED ",
-  };
+  if (!Number.isFinite(rate) || rate <= 0) {
+    throw new RangeError(`Unsupported currency code: ${code}`);
+  }
 
-  const symbol = symbols[targetCurrency.toUpperCase()] || "";
+  const numericInr = Number(inrAmount);
+  const safeInr = Number.isFinite(numericInr) ? numericInr : 0;
+  const converted = Math.round(safeInr * rate * 100) / 100;
+  const symbol = CURRENCY_SYMBOLS[code] ?? `${code} `;
+
   return {
-    currency: targetCurrency.toUpperCase(),
+    currency: code,
     amount: converted,
     formatted: `${symbol}${converted.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
   };

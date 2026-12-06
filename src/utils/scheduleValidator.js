@@ -3,22 +3,32 @@
  * Computes durations, timelines, and detects overlapping events.
  */
 
+const MINUTES_PER_DAY = 1440;
+const DEFAULT_DURATION_MINUTES = 60;
+
 /**
- * Parses time strings like "09:00 AM" or "07:30 PM" into minutes from midnight.
+ * Parses time strings like "09:00 AM", "07:30 PM", or "14:30" into minutes from midnight.
  * @param {string} timeStr
- * @returns {number} Minutes since midnight (0 to 1439)
+ * @returns {number|null} Minutes since midnight (0 to 1439), or null if invalid
  */
 export function parseTimeToMinutes(timeStr) {
-  if (!timeStr || typeof timeStr !== "string") return 0;
+  if (!timeStr || typeof timeStr !== "string") return null;
   const match = timeStr.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
-  if (!match) return 0;
+  if (!match) return null;
 
   let hours = parseInt(match[1], 10);
   const minutes = parseInt(match[2], 10);
   const meridiem = (match[3] || "").toUpperCase();
 
-  if (meridiem === "PM" && hours < 12) hours += 12;
-  if (meridiem === "AM" && hours === 12) hours = 0;
+  if (minutes < 0 || minutes > 59) return null;
+
+  if (meridiem) {
+    if (hours < 1 || hours > 12) return null;
+    if (meridiem === "PM" && hours < 12) hours += 12;
+    if (meridiem === "AM" && hours === 12) hours = 0;
+  } else if (hours < 0 || hours > 23) {
+    return null;
+  }
 
   return hours * 60 + minutes;
 }
@@ -29,7 +39,10 @@ export function parseTimeToMinutes(timeStr) {
  * @returns {string} e.g. "09:30 AM"
  */
 export function formatMinutesToTime(totalMinutes) {
-  const norm = Math.max(0, totalMinutes % 1440);
+  const numeric = Number(totalMinutes);
+  if (!Number.isFinite(numeric)) return "12:00 AM";
+
+  const norm = ((Math.floor(numeric) % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
   let hours = Math.floor(norm / 60);
   const minutes = norm % 60;
   const meridiem = hours >= 12 ? "PM" : "AM";
@@ -42,6 +55,23 @@ export function formatMinutesToTime(totalMinutes) {
   return `${hh}:${mm} ${meridiem}`;
 }
 
+function resolveInterval(item) {
+  if (!item || typeof item !== "object") return null;
+  const start = parseTimeToMinutes(item.time);
+  if (start === null) return null;
+
+  const rawDuration = item.durationMinutes;
+  let duration = DEFAULT_DURATION_MINUTES;
+  if (rawDuration !== undefined && rawDuration !== null && typeof rawDuration !== "boolean") {
+    const parsed = Number(rawDuration);
+    if (Number.isFinite(parsed)) {
+      duration = Math.max(0, parsed);
+    }
+  }
+
+  return { start, end: start + duration };
+}
+
 /**
  * Evaluates whether two itinerary activities overlap.
  * @param {Object} itemA - { time, durationMinutes: number }
@@ -49,21 +79,21 @@ export function formatMinutesToTime(totalMinutes) {
  * @returns {boolean}
  */
 export function hasScheduleConflict(itemA, itemB) {
-  const startA = parseTimeToMinutes(itemA.time);
-  const endA = startA + (itemA.durationMinutes || 60);
+  const intervalA = resolveInterval(itemA);
+  const intervalB = resolveInterval(itemB);
+  if (!intervalA || !intervalB) return false;
 
-  const startB = parseTimeToMinutes(itemB.time);
-  const endB = startB + (itemB.durationMinutes || 60);
-
-  return startA < endB && startB < endA;
+  return intervalA.start < intervalB.end && intervalB.start < intervalA.end;
 }
 
 /**
  * Finds all schedule conflicts in an array of itinerary items.
- * @param {Array<Object>} items
+ * @param {Array<Object>} [items=[]]
  * @returns {Array<Object>} List of conflicting pairs
  */
 export function findItineraryConflicts(items = []) {
+  if (!Array.isArray(items)) return [];
+
   const conflicts = [];
   for (let i = 0; i < items.length; i++) {
     for (let j = i + 1; j < items.length; j++) {
