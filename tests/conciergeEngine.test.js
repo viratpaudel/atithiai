@@ -20,7 +20,20 @@ test("conciergeEngine - weather vulnerability evaluation", () => {
 
   assert.equal(isItemWeatherVulnerable(outdoorItem, "sunny"), false);
   assert.equal(isItemWeatherVulnerable(outdoorItem, "rainy"), true);
+  assert.equal(isItemWeatherVulnerable(outdoorItem, "stormy"), true);
   assert.equal(isItemWeatherVulnerable(indoorItem, "rainy"), false);
+  assert.equal(isItemWeatherVulnerable(null, "rainy"), false);
+});
+
+test("conciergeEngine - contextual prompt chips adapt to weather and vibe", () => {
+  const sunnyRelaxing = getContextualPromptChips("sunny", "Relaxing");
+  const sunnyActive = getContextualPromptChips("sunny", "Active");
+  const stormyActive = getContextualPromptChips("stormy", "Active");
+
+  assert.ok(sunnyRelaxing.some((chip) => chip.includes("sunset")));
+  assert.ok(sunnyActive.some((chip) => chip.includes("hike")));
+  assert.ok(stormyActive.some((chip) => chip.includes("indoor")));
+  assert.notDeepEqual(sunnyRelaxing, sunnyActive);
 });
 
 test("conciergeEngine - calculatePreferenceMatch scoring", () => {
@@ -39,6 +52,10 @@ test("conciergeEngine - calculatePreferenceMatch scoring", () => {
 
 test("conciergeEngine - formatLuxuryPrice formatting", () => {
   assert.equal(formatLuxuryPrice("Complimentary"), "Complimentary");
+  assert.equal(formatLuxuryPrice(null), "Complimentary");
+  assert.equal(formatLuxuryPrice(""), "Complimentary");
+  assert.equal(formatLuxuryPrice(-100), "Complimentary");
+  assert.equal(formatLuxuryPrice("₹2,500"), "₹2,500");
   const formatted = formatLuxuryPrice(4500);
   assert.ok(formatted.includes("4,500"));
 });
