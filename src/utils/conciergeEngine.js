@@ -1,8 +1,41 @@
+import { normalizeText } from "./textMatching.js";
+
 /**
  * Concierge & Hospitality Adaptation Engine
  * Provides intelligence for weather adaptation, itinerary rescheduling,
  * and hyper-personalized guest recommendations.
  */
+
+const PROMPT_CHIPS = {
+  indoor: {
+    relaxing: [
+      "Find indoor spa treatments",
+      "Show rainy-day dining specials",
+      "Request room service menu",
+      "Schedule private yoga session",
+    ],
+    active: [
+      "Book indoor fitness studio",
+      "Reserve squash or indoor pool slot",
+      "Join interactive chef tasting",
+      "Schedule guided heritage gallery tour",
+    ],
+  },
+  outdoor: {
+    relaxing: [
+      "Recommend evening sunset spots",
+      "Book an Ayurvedic massage",
+      "Reserve table at Saffron",
+      "Arrange local transport",
+    ],
+    active: [
+      "Book guided nature trail hike",
+      "Arrange sunrise cycling tour",
+      "Explore local heritage walk",
+      "Schedule outdoor yoga session",
+    ],
+  },
+};
 
 /**
  * Evaluates whether an itinerary item is impacted by the current weather.
@@ -11,7 +44,8 @@
  * @returns {boolean} True if the item requires alternative options
  */
 export function isItemWeatherVulnerable(item, weather) {
-  if (weather === "sunny") return false;
+  const normalizedWeather = normalizeText(weather).toLowerCase();
+  if (!item || !normalizedWeather || normalizedWeather === "sunny") return false;
   return Boolean(item.isVulnerableToWeather);
 }
 
@@ -22,58 +56,56 @@ export function isItemWeatherVulnerable(item, weather) {
  * @returns {number} Percentage match (0 - 100)
  */
 export function calculatePreferenceMatch(experience, guestInterests = []) {
-  if (!experience || !guestInterests.length) return 80;
+  if (!experience || !Array.isArray(guestInterests) || !guestInterests.length) return 80;
 
-  const category = (experience.category || "").toLowerCase();
-  const desc = (experience.desc || "").toLowerCase();
-  const title = (experience.title || "").toLowerCase();
+  const category = normalizeText(experience.category).toLowerCase();
+  const desc = normalizeText(experience.desc).toLowerCase();
+  const title = normalizeText(experience.title).toLowerCase();
 
   let matchedPoints = 0;
   for (const interest of guestInterests) {
-    const term = interest.toLowerCase();
+    const term = normalizeText(interest).toLowerCase();
+    if (!term) continue;
     if (category.includes(term)) matchedPoints += 40;
     if (title.includes(term) || desc.includes(term)) matchedPoints += 25;
   }
 
-  const score = Math.min(99, 70 + matchedPoints);
-  return score;
+  return Math.min(99, 70 + matchedPoints);
 }
 
 /**
- * Generates quick prompt suggestions for the concierge chat based on time and weather.
- * @param {string} weather - Current weather ('sunny' | 'rainy')
- * @param {string} vibe - Guest preferred vibe ('Relaxing' | 'Active')
+ * Generates quick prompt suggestions for the concierge chat based on weather and guest vibe.
+ * @param {string} weather - Current weather ('sunny' | 'rainy' | 'stormy')
+ * @param {string} [vibe='Relaxing'] - Guest preferred vibe ('Relaxing' | 'Active')
  * @returns {Array<string>} Prompt chips
  */
 export function getContextualPromptChips(weather, vibe = "Relaxing") {
-  if (weather === "rainy") {
-    return [
-      "Find indoor spa treatments",
-      "Show rainy-day dining specials",
-      "Request room service menu",
-      "Schedule private yoga session",
-    ];
-  }
+  const normalizedWeather = normalizeText(weather).toLowerCase();
+  const normalizedVibe = normalizeText(vibe).toLowerCase() === "active" ? "active" : "relaxing";
+  const environment = normalizedWeather === "rainy" || normalizedWeather === "stormy" ? "indoor" : "outdoor";
 
-  return [
-    "Recommend evening sunset spots",
-    "Book an Ayurvedic massage",
-    "Reserve table at Saffron",
-    "Arrange local transport",
-  ];
+  return [...PROMPT_CHIPS[environment][normalizedVibe]];
 }
 
 /**
- * Formats currency values in Indian Rupees or specified locale.
+ * Formats currency values in Indian Rupees.
  * @param {number|string} amount
  * @returns {string} Formatted currency string
  */
 export function formatLuxuryPrice(amount) {
-  if (typeof amount === "string" && amount.startsWith("₹")) {
-    return amount;
+  if (amount === null || amount === undefined || typeof amount === "boolean") {
+    return "Complimentary";
   }
+
+  if (typeof amount === "string") {
+    const trimmed = amount.trim();
+    if (!trimmed) return "Complimentary";
+    if (trimmed.startsWith("₹")) return trimmed;
+  }
+
   const numeric = typeof amount === "number" ? amount : parseFloat(amount);
-  if (isNaN(numeric)) return "Complimentary";
+  if (!Number.isFinite(numeric) || numeric < 0) return "Complimentary";
+
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
