@@ -1,3 +1,5 @@
+import { hasKeywordMatch, normalizeText } from "./textMatching.js";
+
 /**
  * Dietary Preference & Allergen Safety Engine
  * Validates culinary offerings and identifies ingredient compatibility.
@@ -8,7 +10,19 @@ export const ALLERGEN_TRIGGERS = {
   dairy: ["milk", "cream", "cheese", "butter", "paneer", "ghee", "yogurt", "curd"],
   gluten: ["wheat", "flour", "maida", "barley", "rye", "bread", "pasta", "roti", "naan"],
   shellfish: ["prawn", "shrimp", "crab", "lobster", "clam", "oyster"],
-  eggs: ["egg", "omelette", "mayo", "meringue"],
+  eggs: ["egg", "omelette", "mayo", "mayonnaise", "meringue"],
+};
+
+const NON_VEG_KEYWORDS = [
+  "chicken", "mutton", "lamb", "fish", "prawn", "seafood", "pork", "beef", "bacon", "meat",
+];
+
+const JAIN_RESTRICTED_KEYWORDS = ["onion", "garlic", "potato", "carrot", "root"];
+
+const DIET_RESTRICTIONS = {
+  vegetarian: NON_VEG_KEYWORDS,
+  vegan: [...NON_VEG_KEYWORDS, ...ALLERGEN_TRIGGERS.dairy, ...ALLERGEN_TRIGGERS.eggs, "honey"],
+  jain: [...NON_VEG_KEYWORDS, ...JAIN_RESTRICTED_KEYWORDS],
 };
 
 /**
@@ -18,14 +32,19 @@ export const ALLERGEN_TRIGGERS = {
  * @returns {Object} Safety assessment
  */
 export function checkAllergenSafety(ingredients, guestAllergens = []) {
-  const text = Array.isArray(ingredients) ? ingredients.join(" ").toLowerCase() : (ingredients || "").toLowerCase();
+  const text = Array.isArray(ingredients)
+    ? ingredients.map(normalizeText).filter(Boolean).join(" ")
+    : normalizeText(ingredients);
+  const allergens = Array.isArray(guestAllergens) ? guestAllergens : [];
   const flagged = [];
 
-  for (const allergen of guestAllergens) {
-    const key = allergen.toLowerCase();
+  for (const allergen of allergens) {
+    const key = normalizeText(allergen).toLowerCase();
+    if (!key) continue;
+
     const triggers = ALLERGEN_TRIGGERS[key] || [key];
     for (const trigger of triggers) {
-      if (text.includes(trigger)) {
+      if (hasKeywordMatch(text, trigger)) {
         flagged.push({ allergen: key, matchedIngredient: trigger });
         break;
       }
@@ -39,29 +58,16 @@ export function checkAllergenSafety(ingredients, guestAllergens = []) {
 }
 
 /**
- * Verifies if an item complies with dietary lifestyle choices (e.g. Vegetarian, Vegan).
+ * Verifies if an item complies with dietary lifestyle choices (e.g. Vegetarian, Vegan, Jain).
  * @param {string} dishText
- * @param {string} diet - 'Vegetarian' | 'Vegan' | 'Jain'
+ * @param {string} [diet='Vegetarian'] - 'Vegetarian' | 'Vegan' | 'Jain'
  * @returns {boolean}
  */
 export function isDietCompliant(dishText, diet = "Vegetarian") {
-  const lower = (dishText || "").toLowerCase();
-  const nonVegKeywords = ["chicken", "mutton", "lamb", "fish", "prawn", "seafood", "pork", "beef", "bacon", "meat"];
-  const jainRestricted = ["onion", "garlic", "potato", "carrot", "root"];
+  const safeDish = normalizeText(dishText);
+  const normalizedDiet = (normalizeText(diet) || "Vegetarian").toLowerCase();
+  const restricted = DIET_RESTRICTIONS[normalizedDiet];
 
-  if (diet.toLowerCase() === "vegetarian") {
-    return !nonVegKeywords.some(k => lower.includes(k));
-  }
-
-  if (diet.toLowerCase() === "vegan") {
-    const nonVeganKeywords = [...nonVegKeywords, ...ALLERGEN_TRIGGERS.dairy, ...ALLERGEN_TRIGGERS.eggs, "honey"];
-    return !nonVeganKeywords.some(k => lower.includes(k));
-  }
-
-  if (diet.toLowerCase() === "jain") {
-    const nonJainKeywords = [...nonVegKeywords, ...jainRestricted];
-    return !nonJainKeywords.some(k => lower.includes(k));
-  }
-
-  return true;
+  if (!restricted) return true;
+  return !restricted.some((keyword) => hasKeywordMatch(safeDish, keyword));
 }
