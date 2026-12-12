@@ -280,7 +280,10 @@ function GuestApp(props) {
         </div>
 
         {/* Bottom Navigation */}
-        <div className="absolute bottom-0 left-0 right-0 bg-white/90 backdrop-blur-xl border-t border-[#E5E0D8] px-6 py-4 flex justify-between items-center z-40 pb-safe">
+        <nav
+          aria-label="Guest navigation"
+          className="absolute bottom-0 left-0 right-0 bg-white/90 backdrop-blur-xl border-t border-[#E5E0D8] px-6 py-4 flex justify-between items-center z-40 pb-safe"
+        >
           <NavIcon
             icon={Home}
             label="Home"
@@ -296,6 +299,9 @@ function GuestApp(props) {
 
           <div className="relative -top-6">
             <button
+              type="button"
+              aria-label="Concierge"
+              aria-current={activeTab === "ai" ? "page" : undefined}
               onClick={() => setActiveTab("ai")}
               className={`w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:scale-105 transition-transform ${activeTab === "ai" ? "bg-[#BCA37F] text-white shadow-[#BCA37F]/30" : "bg-white text-[#BCA37F] shadow-black/10"}`}
             >
@@ -315,7 +321,7 @@ function GuestApp(props) {
             active={activeTab === "profile"}
             onClick={() => setActiveTab("profile")}
           />
-        </div>
+        </nav>
       </div>
     </div>
   );
@@ -1604,6 +1610,8 @@ function ProfileToggle({ icon: Icon, label, checked, onChange }) {
 function NavIcon({ icon: Icon, label, active, onClick }) {
   return (
     <button
+      type="button"
+      aria-current={active ? "page" : undefined}
       onClick={onClick}
       className="flex flex-col items-center gap-1 min-w-[64px]"
     >
