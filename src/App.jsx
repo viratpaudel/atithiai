@@ -1613,14 +1613,15 @@ function NavIcon({ icon: Icon, label, active, onClick }) {
       type="button"
       aria-current={active ? "page" : undefined}
       onClick={onClick}
-      className="flex flex-col items-center gap-1 min-w-[64px]"
+      className="flex min-w-[64px] flex-col items-center gap-1 rounded-xl py-1 transition-colors hover:bg-[#F7F5F2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9B7C53]"
     >
-      <Icon
-        size={22}
-        className={active ? "text-[#1C1C1C]" : "text-[#A39C93]"}
-      />
       <span
-        className={`text-[10px] font-medium ${active ? "text-[#1C1C1C]" : "text-[#A39C93]"}`}
+        className={`flex h-8 w-10 items-center justify-center rounded-xl transition-colors ${active ? "bg-[#F0ECE4] text-[#31483E]" : "text-[#A39C93]"}`}
+      >
+        <Icon size={21} />
+      </span>
+      <span
+        className={`text-[10px] transition-colors ${active ? "font-semibold text-[#31483E]" : "font-medium text-[#A39C93]"}`}
       >
         {label}
       </span>
