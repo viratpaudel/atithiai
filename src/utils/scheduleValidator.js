@@ -107,3 +107,36 @@ export function findItineraryConflicts(items = []) {
   }
   return conflicts;
 }
+
+/**
+ * Returns a new array of itinerary items sorted chronologically by start time.
+ * Items with missing or invalid times are placed after valid items.
+ * @param {Array<Object>} [items=[]]
+ * @returns {Array<Object>}
+ */
+export function sortItineraryByTime(items = []) {
+  if (!Array.isArray(items)) return [];
+
+  return [...items].sort((a, b) => {
+    const timeA = a && typeof a === "object" ? parseTimeToMinutes(a.time) : null;
+    const timeB = b && typeof b === "object" ? parseTimeToMinutes(b.time) : null;
+    const sortA = timeA === null ? Number.MAX_SAFE_INTEGER : timeA;
+    const sortB = timeB === null ? Number.MAX_SAFE_INTEGER : timeB;
+    return sortA - sortB;
+  });
+}
+
+/**
+ * Calculates total scheduled duration in minutes across itinerary items.
+ * @param {Array<Object>} [items=[]]
+ * @returns {number}
+ */
+export function calculateTotalDurationMinutes(items = []) {
+  if (!Array.isArray(items)) return 0;
+
+  return items.reduce((total, item) => {
+    const interval = resolveInterval(item);
+    if (!interval) return total;
+    return total + (interval.end - interval.start);
+  }, 0);
+}
