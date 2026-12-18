@@ -33,6 +33,7 @@ function resolveRate(value, fallback) {
  * @param {Object} [options]
  * @param {number} [options.gstRate=0.18] - Goods & Services Tax (standard 18% for luxury hospitality)
  * @param {number} [options.serviceChargeRate=0.05] - Discretionary service fee (5%)
+ * @param {number} [options.discountRate=0] - Optional discount rate (0 to 1)
  * @returns {Object} Invoice summary
  */
 export function calculateHospitalityInvoice(baseAmount, options = {}) {
@@ -41,13 +42,18 @@ export function calculateHospitalityInvoice(baseAmount, options = {}) {
   const base = Number.isFinite(numericBase) ? Math.max(0, numericBase) : 0;
   const gstRate = resolveRate(safeOptions.gstRate, 0.18);
   const serviceRate = resolveRate(safeOptions.serviceChargeRate, 0.05);
+  const discountRate = Math.min(1, resolveRate(safeOptions.discountRate, 0));
 
-  const gstAmount = Math.round(base * gstRate);
-  const serviceCharge = Math.round(base * serviceRate);
-  const totalAmount = base + gstAmount + serviceCharge;
+  const discountAmount = Math.round(base * discountRate);
+  const discountedBase = Math.max(0, base - discountAmount);
+  const gstAmount = Math.round(discountedBase * gstRate);
+  const serviceCharge = Math.round(discountedBase * serviceRate);
+  const totalAmount = discountedBase + gstAmount + serviceCharge;
 
   return {
     baseAmount: base,
+    discountRate,
+    discountAmount,
     gstRate,
     gstAmount,
     serviceChargeRate: serviceRate,

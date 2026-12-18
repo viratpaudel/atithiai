@@ -71,3 +71,24 @@ export function isDietCompliant(dishText, diet = "Vegetarian") {
   if (!restricted) return true;
   return !restricted.some((keyword) => hasKeywordMatch(safeDish, keyword));
 }
+
+/**
+ * Filters a list of dishes (strings or objects with `name`/`desc`) for both allergen safety and diet compliance.
+ * @param {Array<string|Object>} [dishes=[]]
+ * @param {Array<string>} [guestAllergens=[]]
+ * @param {string} [diet='Vegetarian']
+ * @returns {Array<string|Object>}
+ */
+export function filterSafeDishes(dishes = [], guestAllergens = [], diet = "Vegetarian") {
+  if (!Array.isArray(dishes)) return [];
+
+  return dishes.filter((dish) => {
+    const text = typeof dish === "string"
+      ? dish
+      : dish && typeof dish === "object"
+        ? `${normalizeText(dish.name)} ${normalizeText(dish.desc)}`.trim()
+        : "";
+    if (!text) return false;
+    return checkAllergenSafety(text, guestAllergens).isSafe && isDietCompliant(text, diet);
+  });
+}
