@@ -76,3 +76,44 @@ export function analyzeGuestFeedback(feedbackText = "", starRating = 5) {
     requiresFollowup: polarity === "critical" || clampedRating <= 2,
   };
 }
+
+/**
+ * Aggregates multiple guest reviews into an operational summary.
+ * @param {Array<Object>} [reviews=[]] - Array of { text, rating }
+ * @returns {Object} Summary with counts, average satisfaction, and top tags
+ */
+export function summarizeGuestFeedback(reviews = []) {
+  if (!Array.isArray(reviews) || reviews.length === 0) {
+    return {
+      totalReviews: 0,
+      averageSatisfactionIndex: 0,
+      followupCount: 0,
+      topTags: [],
+    };
+  }
+
+  let totalScore = 0;
+  let followupCount = 0;
+  const tagCounts = {};
+
+  for (const review of reviews) {
+    const entry = review && typeof review === "object" ? review : {};
+    const analysis = analyzeGuestFeedback(entry.text, entry.rating);
+    totalScore += analysis.satisfactionIndex;
+    if (analysis.requiresFollowup) followupCount++;
+    for (const tag of analysis.tags) {
+      tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+    }
+  }
+
+  const topTags = Object.entries(tagCounts)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([tag]) => tag);
+
+  return {
+    totalReviews: reviews.length,
+    averageSatisfactionIndex: Math.round(totalScore / reviews.length),
+    followupCount,
+    topTags,
+  };
+}
