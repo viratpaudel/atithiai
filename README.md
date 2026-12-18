@@ -57,10 +57,10 @@ flowchart LR
 | Module | Responsibility | Source |
 |:---|:---|:---|
 | Concierge Engine | Weather-aware, preference-based recommendations | [`src/utils/conciergeEngine.js`](src/utils/conciergeEngine.js) |
-| Schedule Validator | Duration parsing and itinerary conflict detection | [`src/utils/scheduleValidator.js`](src/utils/scheduleValidator.js) |
-| Dietary Safety | Allergen and dietary compatibility checks | [`src/utils/dietarySafety.js`](src/utils/dietarySafety.js) |
-| Pricing Engine | Currency conversion, GST, and service fees | [`src/utils/pricingEngine.js`](src/utils/pricingEngine.js) |
-| Feedback Analyzer | Sentiment scoring and hospitality tag categorization | [`src/utils/feedbackAnalyzer.js`](src/utils/feedbackAnalyzer.js) |
+| Schedule Validator | Duration parsing, chronological sorting, and conflict detection | [`src/utils/scheduleValidator.js`](src/utils/scheduleValidator.js) |
+| Dietary Safety | Allergen, diet compliance, and safe-dish filtering | [`src/utils/dietarySafety.js`](src/utils/dietarySafety.js) |
+| Pricing Engine | Currency conversion, discounts, GST, and service fees | [`src/utils/pricingEngine.js`](src/utils/pricingEngine.js) |
+| Feedback Analyzer | Sentiment scoring, tag categorization, and batch summaries | [`src/utils/feedbackAnalyzer.js`](src/utils/feedbackAnalyzer.js) |
 | Hospitality Data | Experiences, guest preferences, and operational data | [`src/data/hospitalityData.js`](src/data/hospitalityData.js) |
 
 ## Tech Stack
