@@ -112,3 +112,31 @@ export function formatLuxuryPrice(amount) {
     maximumFractionDigits: 0,
   }).format(numeric);
 }
+
+/**
+ * Ranks experiences by guest interest alignment and filters out weather-vulnerable options when needed.
+ * @param {Array<Object>} [experiences=[]]
+ * @param {Object} [options]
+ * @param {Array<string>} [options.interests=[]]
+ * @param {string} [options.weather='sunny']
+ * @param {number} [options.limit=3]
+ * @returns {Array<Object>}
+ */
+export function recommendExperiences(experiences = [], options = {}) {
+  if (!Array.isArray(experiences) || !experiences.length) return [];
+
+  const safeOptions = options && typeof options === "object" ? options : {};
+  const interests = Array.isArray(safeOptions.interests) ? safeOptions.interests : [];
+  const weather = normalizeText(safeOptions.weather) || "sunny";
+  const limit = Number.isFinite(Number(safeOptions.limit)) ? Math.max(0, Math.floor(Number(safeOptions.limit))) : 3;
+  if (limit === 0) return [];
+
+  return experiences
+    .filter((exp) => exp && typeof exp === "object" && !isItemWeatherVulnerable(exp, weather))
+    .map((exp) => ({
+      ...exp,
+      matchScore: calculatePreferenceMatch(exp, interests),
+    }))
+    .sort((a, b) => b.matchScore - a.matchScore)
+    .slice(0, limit);
+}
