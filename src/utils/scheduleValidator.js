@@ -140,3 +140,42 @@ export function calculateTotalDurationMinutes(items = []) {
     return total + (interval.end - interval.start);
   }, 0);
 }
+
+/**
+ * Finds the earliest non-overlapping time slot for a new activity within a daily window.
+ * @param {Array<Object>} [items=[]]
+ * @param {number} [durationMinutes=60]
+ * @param {Object} [options]
+ * @param {string} [options.dayStart='08:00 AM']
+ * @param {string} [options.dayEnd='10:00 PM']
+ * @returns {string|null} Formatted start time (e.g. "10:30 AM"), or null if none fits
+ */
+export function findNextAvailableSlot(items = [], durationMinutes = 60, options = {}) {
+  const safeOptions = options && typeof options === "object" ? options : {};
+  const startBound = parseTimeToMinutes(safeOptions.dayStart ?? "08:00 AM");
+  const endBound = parseTimeToMinutes(safeOptions.dayEnd ?? "10:00 PM");
+  const requiredDuration = Number.isFinite(Number(durationMinutes))
+    ? Math.max(1, Math.floor(Number(durationMinutes)))
+    : 60;
+
+  if (startBound === null || endBound === null || startBound + requiredDuration > endBound) {
+    return null;
+  }
+
+  const intervals = (Array.isArray(items) ? items : [])
+    .map(resolveInterval)
+    .filter((interval) => interval && interval.end > interval.start)
+    .sort((a, b) => a.start - b.start);
+
+  let cursor = startBound;
+  for (const interval of intervals) {
+    if (cursor + requiredDuration <= interval.start) {
+      return formatMinutesToTime(cursor);
+    }
+    if (interval.end > cursor) {
+      cursor = interval.end;
+    }
+  }
+
+  return cursor + requiredDuration <= endBound ? formatMinutesToTime(cursor) : null;
+}
