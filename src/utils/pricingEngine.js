@@ -91,3 +91,23 @@ export function convertCurrency(inrAmount, targetCurrency = "USD", customRates =
     formatted: `${symbol}${converted.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
   };
 }
+
+/**
+ * Calculates an invoice and formats the total in the requested currency.
+ * @param {number} baseAmount - Base price in INR
+ * @param {Object} [options] - Invoice options plus optional `currency` and `customRates`
+ * @returns {Object} Invoice breakdown with `currency`, `convertedTotal`, and `formattedTotal`
+ */
+export function formatInvoiceSummary(baseAmount, options = {}) {
+  const safeOptions = options && typeof options === "object" ? options : {};
+  const invoice = calculateHospitalityInvoice(baseAmount, safeOptions);
+  const currency = safeOptions.currency || "INR";
+  const conversion = convertCurrency(invoice.totalAmount, currency, safeOptions.customRates || null);
+
+  return {
+    ...invoice,
+    currency: conversion.currency,
+    convertedTotal: conversion.amount,
+    formattedTotal: conversion.formatted,
+  };
+}
