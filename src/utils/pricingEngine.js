@@ -111,3 +111,22 @@ export function formatInvoiceSummary(baseAmount, options = {}) {
     formattedTotal: conversion.formatted,
   };
 }
+
+/**
+ * Splits a total invoice amount across a number of guests.
+ * @param {number} totalAmount
+ * @param {number} [guestCount=1]
+ * @returns {Object} { guestCount, perGuestAmount, totalAmount }
+ */
+export function splitInvoiceByGuests(totalAmount, guestCount = 1) {
+  const numericTotal = Number(totalAmount);
+  const safeTotal = Number.isFinite(numericTotal) ? Math.max(0, numericTotal) : 0;
+  const numericGuests = Number(guestCount);
+  const safeGuests = Number.isFinite(numericGuests) ? Math.max(1, Math.floor(numericGuests)) : 1;
+
+  return {
+    guestCount: safeGuests,
+    perGuestAmount: Math.round((safeTotal / safeGuests) * 100) / 100,
+    totalAmount: safeTotal,
+  };
+}
