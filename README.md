@@ -58,8 +58,8 @@ flowchart LR
 |:---|:---|:---|
 | Concierge Engine | Weather-aware, preference-ranked recommendations | [`src/utils/conciergeEngine.js`](src/utils/conciergeEngine.js) |
 | Schedule Validator | Duration parsing, chronological sorting, slot finding, and conflict detection | [`src/utils/scheduleValidator.js`](src/utils/scheduleValidator.js) |
-| Dietary Safety | Allergen, diet compliance, and safe-dish filtering | [`src/utils/dietarySafety.js`](src/utils/dietarySafety.js) |
-| Pricing Engine | Currency conversion, discounts, GST, and service fees | [`src/utils/pricingEngine.js`](src/utils/pricingEngine.js) |
+| Dietary Safety | Allergen scanning, diet compliance, and safe-dish filtering | [`src/utils/dietarySafety.js`](src/utils/dietarySafety.js) |
+| Pricing Engine | Currency conversion, discounts, bill splitting, GST, and service fees | [`src/utils/pricingEngine.js`](src/utils/pricingEngine.js) |
 | Feedback Analyzer | Sentiment scoring, tag categorization, and batch summaries | [`src/utils/feedbackAnalyzer.js`](src/utils/feedbackAnalyzer.js) |
 | Hospitality Data | Experiences, guest preferences, and operational data | [`src/data/hospitalityData.js`](src/data/hospitalityData.js) |
 
