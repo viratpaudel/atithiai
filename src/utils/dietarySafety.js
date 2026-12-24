@@ -92,3 +92,17 @@ export function filterSafeDishes(dishes = [], guestAllergens = [], diet = "Veget
     return checkAllergenSafety(text, guestAllergens).isSafe && isDietCompliant(text, diet);
   });
 }
+
+/**
+ * Scans a dish description or ingredient list for all known allergen categories.
+ * @param {string|Array<string>} ingredients
+ * @returns {Object} { hasAllergens, detectedAllergens, conflicts }
+ */
+export function detectAllergensInText(ingredients) {
+  const result = checkAllergenSafety(ingredients, Object.keys(ALLERGEN_TRIGGERS));
+  return {
+    hasAllergens: !result.isSafe,
+    detectedAllergens: result.conflicts.map((conflict) => conflict.allergen),
+    conflicts: result.conflicts,
+  };
+}
