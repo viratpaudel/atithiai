@@ -140,3 +140,14 @@ export function recommendExperiences(experiences = [], options = {}) {
     .sort((a, b) => b.matchScore - a.matchScore)
     .slice(0, limit);
 }
+
+/**
+ * Returns itinerary items that are impacted by the given weather condition.
+ * @param {Array<Object>} [itinerary=[]]
+ * @param {string} [weather='sunny']
+ * @returns {Array<Object>}
+ */
+export function getWeatherImpactedItems(itinerary = [], weather = "sunny") {
+  if (!Array.isArray(itinerary)) return [];
+  return itinerary.filter((item) => isItemWeatherVulnerable(item, weather));
+}
